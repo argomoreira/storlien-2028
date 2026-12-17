@@ -4,8 +4,8 @@ body{margin:auto;max-width:1160px;padding:0 32px;background:#fffcf8;color:var(--
 a{color:var(--accent);text-underline-offset:4px}
 a:hover{text-decoration:underline;color:#7a2c15}
 img{max-width:100%;height:auto;vertical-align:middle}
-header,footer,.brand,nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-header{padding:22px 0;border-bottom:3px double var(--line)}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:3px double var(--line);justify-content:center}
 .brand{font:bold italic 23px Georgia,serif;color:var(--ink);gap:10px}
 nav a,.brand,.cta{text-decoration:none}
 nav{font-size:15px;gap:8px 19px}
