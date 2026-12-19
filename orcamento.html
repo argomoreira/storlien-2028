@@ -94,7 +94,7 @@
     get('goal').style.display=months>0?'flex':'none';
     get('monthly').textContent=months>0?money(Math.ceil(left/months)):'';
     get('period').textContent=months>1
-      ?months+' depósitos mensais, do próximo mês até março de 2028.'
+      ?months+' depósitos mensais, de jan/2027 a mar/2028.'
       :months===1?'Um depósito em março de 2028.':'O prazo terminou em março de 2028.';
   }
   root.addEventListener('input',update);
@@ -109,6 +109,6 @@
   
 </article>
 </main>
-<footer><small>Atualizado em 17/12/2026</small><a href="index.html">Início →</a></footer>
+<footer><small>Atualizado em 19/12/2026</small><a href="index.html">Início →</a></footer>
 </body>
 </html>
