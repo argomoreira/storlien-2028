@@ -23,7 +23,7 @@
 <main>
 <h1>Orçamento em reais</h1>
 <article>
-<p>Alguns preços estimados.</p>
+<p>Alguns preços de referência</p>
 <div class="table-wrap">
 <table class="budget">
 <thead><tr><th scope="col">Despesa</th><th scope="col">Valor</th></tr></thead>
@@ -46,6 +46,67 @@
 </div>
 
 <p>Para economizar, podemos dividir a hospedagem e cozinhar juntos. O hotel também oferece descontos pra estadia e aluguel combinados (e não paga a mais para usar as facilidades)</p>
+
+<!-- INÍCIO DO SIMULADOR -->
+<style>
+#sim {max-width:32rem;margin:2rem auto;padding:0 .6rem;font:1rem/1.5 system-ui,sans-serif}
+#sim h2 {font: bold 1.65rem/1.2 Georgia,serif;margin:0 0 .65rem}
+#sim label,#sim .row {display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.45rem 0}
+#sim input {font:inherit;color:inherit;background:transparent;box-sizing:border-box;border:1px solid currentColor;border-radius:4px;padding:.4rem;width:6rem;text-align:right}
+#sim input[type=checkbox] {width:1.3rem;height:1.3rem;margin:0}
+#sim input,#sim b {flex:none}
+#sim .results {margin-top:1rem;border-top:1px solid;padding-top:.6rem;font-variant-numeric:tabular-nums}
+#sim .goal {font-size:1.2rem;font-weight:bold;flex-wrap:wrap}
+#sim small {display:block;margin-top:.4rem}
+</style>
+<section id="sim" aria-label="Orçamento individual">
+<h2>Quanto guardar por mês?</h2>
+<small>Por pessoa, com hospedagem compartilhada e travessia de esqui de 3 dias.</small>
+<label>Passagem de ida e volta (R$)<input id="fare" type="number" inputmode="numeric" min="0" max="999999" value="5000"></label>
+<label>Já paguei a passagem inteira<input id="paid" type="checkbox"></label>
+<label>Esqui alpino (dias)<input id="ski" type="number" inputmode="numeric" min="0" max="6" value="1"></label>
+<label>Refeições em restaurante<input id="meals" type="number" inputmode="numeric" min="0" max="27" value="3"></label>
+<div class="results" aria-live="polite">
+<div class="row">Total da viagem <b id="total"></b></div>
+<div class="row">Falta guardar <b id="left"></b></div>
+<div id="goal" class="row goal">Guardar por mês <b id="monthly"></b></div>
+<small id="period"></small>
+</div>
+</section>
+<script>
+(()=>{
+  const root=document.getElementById('sim');
+  const get=id=>root.querySelector('#'+id);
+  const number=input=>Math.max(0,Math.min(+input.max,Math.round(+input.value||0)));
+  const money=n=>'R$ '+n.toLocaleString('pt-BR');
+  function update(){
+    const fare=number(get('fare'));
+    // Vila, dois refúgios, aluguel, treino, mercado, transporte, seguro e extras.
+    const fixed=6*150+2*400+680+200+9*60+550+350+200;
+    const local=fixed+470*number(get('ski'))+100*number(get('meals'));
+    const total=fare+local+Math.ceil(local/10);
+    const left=total-(get('paid').checked?fare:0);
+    const now=new Date();
+    const remaining=(2028-now.getFullYear())*12+2-now.getMonth();
+    const months=remaining===0?1:remaining;
+    get('total').textContent=money(total);
+    get('left').textContent=money(left);
+    get('goal').style.display=months>0?'flex':'none';
+    get('monthly').textContent=months>0?money(Math.ceil(left/months)):'';
+    get('period').textContent=months>1
+      ?months+' depósitos mensais, do próximo mês até março de 2028.'
+      :months===1?'Um depósito em março de 2028.':'O prazo terminou em março de 2028.';
+  }
+  root.addEventListener('input',update);
+  root.addEventListener('change',event=>{
+    if(event.target.type==='number') event.target.value=number(event.target);
+    update();
+  });
+  update();
+})();
+</script>
+<!-- FIM DO SIMULADOR -->
+  
 </article>
 </main>
 <footer><small>Atualizado em 17/12/2026</small><a href="index.html">Início →</a></footer>
