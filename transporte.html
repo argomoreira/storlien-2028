@@ -6,6 +6,23 @@
 <title>Como chegar · Páscoa na Escandinávia 2028 </title>
 <link rel="stylesheet" href="style.css">
 
+<style>
+#busca-voos select, #busca-voos a {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: .4rem;
+  padding: .65rem .8rem;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+#busca-voos select { display: block; margin-top: .5rem; }
+#busca-voos .destinos { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 .5rem; }
+#busca-voos a { text-align: center; text-decoration: none; }
+#busca-voos a:hover, #busca-voos a:focus-visible { text-decoration: underline; }
+#passagens li { margin-bottom: .5rem; }
+</style>
 </head>
 <body>
 <header>
@@ -50,9 +67,84 @@ Se vocês estiverem com mais tempo, uma boa dica é voar para Arlanda, para apro
 </p>
 
 
+<section id="passagens" aria-labelledby="titulo-passagens">
+<h2 id="titulo-passagens">🔔 Como acompanhar os preços das passagens?</h2>
 
+<p>Uma das melhores formas de economizar na viagem é começar a acompanhar os preços das passagens com antecedência.<br/>
+A partir de maio de 2027, recomendamos criar alertas de preços gratuitos no Google Voos (veja abaixo uma busca).</p>
+
+<p>Escolha de onde você vai sair e compare os preços para TRD e ARN.
+Fiz a busca abaixo com a ida em <strong>13/04/2028</strong> e a volta saindo da Europa em <strong>22/04/2028</strong>.</p>
+
+<div id="busca-voos" hidden>
+<label for="origem"><strong>De onde você vai sair?</strong></label>
+<select id="origem">
+  <option value="CNF">Belo Horizonte (CNF)</option>
+  <option value="GRU">São Paulo (GRU)</option>
+  <option value="GIG">Rio de Janeiro (GIG)</option>
+  <option value="BSB">Brasília (BSB)</option>
+  <option value="BEL">Belém (BEL)</option>
+</select>
+<div class="destinos">
+  <a data-para="TRD" target="_blank" rel="noopener noreferrer">✈️ Pesquisar voos para Trondheim</a>
+  <a data-para="ARN" target="_blank" rel="noopener noreferrer">✈️ Pesquisar voos para Estocolmo</a>
+</div>
+<small>As buscas abrem em outra aba no Google Voos, com preços em reais.</small>
+</div>
+<noscript><p>Abra o <a href="https://www.google.com/travel/flights?hl=pt-BR&amp;curr=BRL">Google Voos</a>
+e pesquise da sua cidade para Trondheim (TRD) ou Estocolmo (ARN).</p></noscript>
+<p>Se a busca abrir sem os dados preenchidos, entre no <a href="https://www.google.com/travel/flights?hl=pt-BR&amp;gl=BR&amp;curr=BRL" target="_blank" rel="noopener noreferrer">Google Voos</a> e informe sua cidade, o destino (TRD ou ARN) e as datas acima. <br/>
+  Se abril de 2028 ainda não estiver disponível, tente de novo a partir de maio de 2027.<br/>
+Enquanto isso, você pode acompanhar a rota com a opção <strong>Qualquer data</strong>.</p>
+<ol>
+  <li>Abra a busca para um dos destinos e entre na sua conta Google.</li>
+  <li>Confira os aeroportos e as datas de ida e volta. Ajuste o número de adultos e crianças e, se quiser, filtre por número de paradas.</li>
+  <li>Ative <strong>Monitorar preços</strong> para as datas da viagem. O Google vai avisar por e-mail quando houver uma mudança significativa no preço.</li>
+  <li>Volte aqui e repita a busca para o outro destino. Cada rota precisa de um alerta próprio.</li>
+</ol>
+<p>Também dá para criar alertas no <a href="https://www.skyscanner.com.br/" target="_blank" rel="noopener noreferrer">Skyscanner</a>.</p>
+<p>💡 Achou uma promoção? Compartilhe com a gente! Antes de comprar, compare o valor com bagagem e o custo de chegar a Storlien. <br/>
+Confira também se dá tempo de pegar o trem depois do pouso.</p>
+</section>
+<script>
+(() => {
+  const box = document.getElementById('busca-voos');
+  const origin = document.getElementById('origem');
+  // Datas da viagem no formato AAAA-MM-DD.
+  const ida = '2028-04-13';
+  const volta = '2028-04-22';
+
+  // Formato tfs do Google Voos. Cada trecho contém a data e dois códigos IATA.
+  function flightSearch(from, to) {
+    const bytes = (...values) => String.fromCharCode(...values);
+    const field = (tag, value) => bytes(tag, value.length) + value;
+    const airport = code => bytes(8, 1) + field(18, code);
+    const leg = (date, a, b) => field(26,
+      field(18, date) + field(106, airport(a)) + field(114, airport(b)));
+    const data = bytes(8, 28, 16, 2) + leg(ida, from, to) + leg(volta, to, from)
+      + bytes(64, 1, 72, 1, 112, 1, 130, 1, 11, 8,
+        255, 255, 255, 255, 255, 255, 255, 255, 255, 1, 152, 1, 1);
+    return btoa(data).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  }
+
+  function updateLinks() {
+    for (const link of box.querySelectorAll('[data-para]')) {
+      const url = new URL('https://www.google.com/travel/flights/search');
+      url.searchParams.set('tfs', flightSearch(origin.value, link.dataset.para));
+      url.searchParams.set('hl', 'pt-BR');
+      url.searchParams.set('gl', 'BR');
+      url.searchParams.set('curr', 'BRL');
+      link.href = url.href;
+    }
+  }
+  origin.addEventListener('change', updateLinks);
+  window.addEventListener('pageshow', updateLinks);
+  updateLinks();
+  box.hidden = false;
+})();
+</script>
 </article>
 </main>
-<footer><small>Atualizado em 29/12/2026</small><a href="hospedagem.html">Hospedagem →</a></footer>
+<footer><small>Atualizado em 30/12/2026</small><a href="hospedagem.html">Hospedagem →</a></footer>
 </body>
 </html>
